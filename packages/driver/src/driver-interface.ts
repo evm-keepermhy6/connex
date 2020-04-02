@@ -1,89 +1,91 @@
 /** Connex driver interface */
-declare namespace Connex {
-    interface Driver {
-        readonly genesis: Thor.Block
-        /** current known head */
-        readonly head: Thor.Status['head']
+import Thor = Connex.Thor
+import Vendor = Connex.Vendor
 
-        /**
-         * poll new head
-         * rejected only when driver closed
-         */
-        pollHead(): Promise<Thor.Status['head']>
+export interface DriverInterface {
+    readonly genesis: Thor.Block
+    /** current known head */
+    readonly head: Thor.Status['head']
 
-        getBlock(revision: string | number): Promise<Thor.Block | null>
-        getTransaction(id: string): Promise<Thor.Transaction | null>
-        getReceipt(id: string): Promise<Thor.Receipt | null>
+    /**
+     * poll new head
+     * rejected only when driver closed
+     */
+    pollHead(): Promise<Thor.Status['head']>
 
-        getAccount(addr: string, revision: string): Promise<Thor.Account>
-        getCode(addr: string, revision: string): Promise<Thor.Code>
-        getStorage(addr: string, key: string, revision: string): Promise<Thor.Storage>
+    getBlock(revision: string | number): Promise<Thor.Block | null>
+    getTransaction(id: string): Promise<Thor.Transaction | null>
+    getReceipt(id: string): Promise<Thor.Receipt | null>
 
-        explain(arg: Driver.ExplainArg, revision: string, cacheTies?: string[]): Promise<Thor.VMOutput[]>
+    getAccount(addr: string, revision: string): Promise<Thor.Account>
+    getCode(addr: string, revision: string): Promise<Thor.Code>
+    getStorage(addr: string, key: string, revision: string): Promise<Thor.Storage>
 
-        filterEventLogs(arg: Driver.FilterEventLogsArg): Promise<Thor.Event[]>
-        filterTransferLogs(arg: Driver.FilterTransferLogsArg): Promise<Thor.Transfer[]>
+    explain(arg: DriverInterface.ExplainArg, revision: string, cacheTies?: string[]): Promise<Thor.VMOutput[]>
 
-        // vendor methods
-        signTx(msg: Driver.SignTxArg, options: Driver.SignTxOption): Promise<Driver.SignTxResult>
-        signCert(msg: Driver.SignCertArg, option: Driver.SignCertOption): Promise<Driver.SignCertResult>
-        isAddressOwned(addr: string): Promise<boolean>
-    }
+    filterEventLogs(arg: DriverInterface.FilterEventLogsArg): Promise<Thor.Event[]>
+    filterTransferLogs(arg: DriverInterface.FilterTransferLogsArg): Promise<Thor.Transfer[]>
 
-    namespace Driver {
-        type ExplainArg = {
-            clauses: Array<{
-                to: string | null
-                value: string
-                data: string
-            }>,
-            caller?: string
-            gas?: number
-            gasPrice?: string
-        }
+    // vendor methods
+    signTx(msg: DriverInterface.SignTxArg, options: DriverInterface.SignTxOption): Promise<DriverInterface.SignTxResult>
+    signCert(msg: DriverInterface.SignCertArg, option: DriverInterface.SignCertOption): Promise<DriverInterface.SignCertResult>
+    isAddressOwned(addr: string): Promise<boolean>
+}
 
-        type FilterEventLogsArg = {
-            range: Thor.Filter.Range
-            options: {
-                offset: number
-                limit: number
-            }
-            criteriaSet: Thor.Event.Criteria[]
-            order: 'asc' | 'desc'
-        }
-
-        type FilterTransferLogsArg = {
-            range: Thor.Filter.Range
-            options: {
-                offset: number
-                limit: number
-            }
-            criteriaSet: Thor.Transfer.Criteria[]
-            order: 'asc' | 'desc'
-        }
-
-        type SignTxArg = Array<{
+export namespace DriverInterface {
+    export type ExplainArg = {
+        clauses: Array<{
             to: string | null
             value: string
             data: string
-            comment?: string
-            abi?: object
-        }>
-        type SignTxOption = {
-            signer?: string
-            gas?: number
-            dependsOn?: string
-            link?: string
-            comment?: string
-            delegationHandler?: Vendor.DelegationHandler
-        }
-        type SignTxResult = Vendor.TxResponse
-
-        type SignCertArg = Vendor.CertMessage
-        type SignCertOption = {
-            signer?: string
-            link?: string
-        }
-        type SignCertResult = Vendor.CertResponse
+        }>,
+        caller?: string
+        gas?: number
+        gasPrice?: string
     }
+
+    export type FilterEventLogsArg = {
+        range: Thor.Filter.Range
+        options: {
+            offset: number
+            limit: number
+        }
+        criteriaSet: Thor.Event.Criteria[]
+        order: 'asc' | 'desc'
+    }
+
+    export type FilterTransferLogsArg = {
+        range: Thor.Filter.Range
+        options: {
+            offset: number
+            limit: number
+        }
+        criteriaSet: Thor.Transfer.Criteria[]
+        order: 'asc' | 'desc'
+    }
+
+    export type SignTxArg = Array<{
+        to: string | null
+        value: string
+        data: string
+        comment?: string
+        abi?: object
+    }>
+    export type SignTxOption = {
+        signer?: string
+        gas?: number
+        dependsOn?: string
+        link?: string
+        comment?: string
+        delegationHandler?: Vendor.DelegationHandler
+    }
+    export type SignTxResult = Vendor.TxResponse
+
+    export type SignCertArg = Vendor.CertMessage
+    export type SignCertOption = {
+        signer?: string
+        link?: string
+    }
+    export type SignCertResult = Vendor.CertResponse
 }
+
